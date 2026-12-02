@@ -179,6 +179,11 @@ function renderSummaryPanel() {
     downloadBtn.disabled = selectedApps.length === 0;
   }
 
+  const ps1Btn = document.querySelector('[data-summary-download-ps1]');
+  if (ps1Btn) {
+    ps1Btn.disabled = selectedApps.length === 0;
+  }
+
   const summaryNotice = document.querySelector('[data-summary-notice]');
   if (summaryNotice && selectedApps.length === 0) {
     summaryNotice.classList.add('is-hidden');
@@ -249,6 +254,7 @@ async function initCatalogPage() {
   const selectAllBtn = document.querySelector('[data-select-visible]');
   const clearBtn = document.querySelector('[data-deselect-all]');
   const summaryDownloadBtn = document.querySelector('[data-summary-download]');
+  const summaryPs1Btn = document.querySelector('[data-summary-download-ps1]');
   const summaryNotice = document.querySelector('[data-summary-notice]');
 
   try {
@@ -303,6 +309,7 @@ async function initCatalogPage() {
     if (summaryDownloadBtn && summaryNotice) {
       bindInstallerDownloadButton({
         button: summaryDownloadBtn,
+        ps1Button: summaryPs1Btn,
         noticeEl: summaryNotice,
         getEligibleIds: () =>
           getSelectedIds().filter((id) => eligibleSet.has(id))

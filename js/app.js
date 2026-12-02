@@ -1,5 +1,5 @@
 /**
- * LabInstall — Shared API Client, Installer Download Handler & Installer Page Controller
+ * LabInstall — Shared API Client, EXE/PS1 Installer Download Handlers & Installer Page Controller
  */
 
 import { initTheme } from './theme.js';
@@ -15,7 +15,8 @@ export const API_ROUTES = {
   software: '/api/software',
   categories: '/api/categories',
   bundles: '/api/bundles',
-  generateInstaller: '/api/installer/generate'
+  generateInstaller: '/api/installer/generate',
+  generateExe: '/api/installer/exe'
 };
 
 export function escapeHtml(value) {
@@ -79,20 +80,20 @@ export function fetchBundles() {
   return apiFetchJson(API_ROUTES.bundles);
 }
 
-function parseFilenameFromDisposition(headerValue) {
-  if (!headerValue) return 'LabInstall.ps1';
+function parseFilenameFromDisposition(headerValue, fallbackName) {
+  if (!headerValue) return fallbackName;
   const match = headerValue.match(/filename="?([^"]+)"?/i);
-  return match && match[1] ? match[1] : 'LabInstall.ps1';
+  return match && match[1] ? match[1] : fallbackName;
 }
 
-export async function requestInstallerDownload(softwareIds) {
+async function postForFileDownload({ endpoint, fallbackFilename, acceptHeader, softwareIds }) {
   let response;
   try {
-    response = await fetch(API_ROUTES.generateInstaller, {
+    response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Accept: 'text/plain, application/json'
+        Accept: acceptHeader
       },
       body: JSON.stringify({ softwareIds })
     });
@@ -120,7 +121,10 @@ export async function requestInstallerDownload(softwareIds) {
     throw new Error('Server returned an empty installer file.');
   }
 
-  const filename = parseFilenameFromDisposition(response.headers.get('Content-Disposition'));
+  const filename = parseFilenameFromDisposition(
+    response.headers.get('Content-Disposition'),
+    fallbackFilename
+  );
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = objectUrl;
@@ -132,12 +136,32 @@ export async function requestInstallerDownload(softwareIds) {
 
   return {
     filename,
-    packageCount: Number(response.headers.get('X-LabInstall-Package-Count')) || softwareIds.length
+    packageCount: Number(response.headers.get('X-LabInstall-Package-Count')) || softwareIds.length,
+    cacheStatus: response.headers.get('X-LabInstall-Cache') || ''
   };
+}
+
+export function requestExeDownload(softwareIds) {
+  return postForFileDownload({
+    endpoint: API_ROUTES.generateExe,
+    fallbackFilename: 'LabInstall.exe',
+    acceptHeader: 'application/octet-stream, application/json',
+    softwareIds
+  });
+}
+
+export function requestPowerShellDownload(softwareIds) {
+  return postForFileDownload({
+    endpoint: API_ROUTES.generateInstaller,
+    fallbackFilename: 'LabInstall.ps1',
+    acceptHeader: 'text/plain, application/json',
+    softwareIds
+  });
 }
 
 export function bindInstallerDownloadButton({
   button,
+  ps1Button,
   noticeEl,
   getEligibleIds
 }) {
@@ -146,12 +170,25 @@ export function bindInstallerDownloadButton({
   let isGenerating = false;
 
   const setNotice = (type, html) => {
-    noticeEl.classList.remove('is-hidden', 'notice-box--warning', 'notice-box--error', 'notice-box--success');
-    noticeEl.classList.add(type);
+    noticeEl.classList.remove(
+      'is-hidden',
+      'notice-box--warning',
+      'notice-box--error',
+      'notice-box--success'
+    );
+    if (type) {
+      noticeEl.classList.add(type);
+    }
     noticeEl.innerHTML = html;
   };
 
-  const triggerDownload = async () => {
+  const syncDisabledState = () => {
+    const disabled = isGenerating || getEligibleIds().length === 0;
+    button.disabled = disabled;
+    if (ps1Button) ps1Button.disabled = disabled;
+  };
+
+  const triggerDownload = async (mode) => {
     if (isGenerating) return;
     const ids = getEligibleIds();
     if (!ids.length) {
@@ -163,33 +200,65 @@ export function bindInstallerDownloadButton({
     }
 
     isGenerating = true;
-    const originalText = button.textContent;
-    button.disabled = true;
-    button.textContent = 'Generating LabInstall.ps1...';
+    const originalExeText = button.textContent;
+    const originalPs1Text = ps1Button ? ps1Button.textContent : '';
+
+    syncDisabledState();
+    if (mode === 'exe') {
+      button.textContent = 'Preparing Installer...';
+      setNotice(
+        '',
+        '<strong>Preparing Installer...</strong> Building your customized <span class="code-inline">LabInstall.exe</span>. Uncached builds may take several seconds.'
+      );
+    } else if (ps1Button) {
+      ps1Button.textContent = 'Preparing LabInstall.ps1...';
+      setNotice('', 'Preparing PowerShell fallback script...');
+    }
 
     try {
-      const result = await requestInstallerDownload(ids);
-      setNotice(
-        'notice-box--success',
-        `<strong>Downloaded ${escapeHtml(result.filename)}</strong> (${result.packageCount} package${result.packageCount === 1 ? '' : 's'} included). Review the script and run <span class="code-inline">.\\${escapeHtml(result.filename)}</span> in PowerShell on Windows 10 or 11 to install the selected software.`
-      );
+      if (mode === 'exe') {
+        const result = await requestExeDownload(ids);
+        setNotice(
+          'notice-box--success',
+          `<strong>Downloaded ${escapeHtml(result.filename)}</strong> (${result.packageCount} package${result.packageCount === 1 ? '' : 's'} included). Double-click <span class="code-inline">${escapeHtml(result.filename)}</span> on Windows 10 or 11 to run the graphical installer.`
+        );
+      } else {
+        const result = await requestPowerShellDownload(ids);
+        setNotice(
+          'notice-box--success',
+          `<strong>Downloaded ${escapeHtml(result.filename)}</strong> (${result.packageCount} package${result.packageCount === 1 ? '' : 's'} included). Review the script and run <span class="code-inline">.\\${escapeHtml(result.filename)}</span> in PowerShell on Windows 10 or 11.`
+        );
+      }
     } catch (error) {
+      const retryLabel = mode === 'exe' ? 'Retry EXE Download' : 'Retry PowerShell Download';
+      const fallbackBtn =
+        mode === 'exe' && ps1Button
+          ? ' <button type="button" class="btn btn-sm" data-fallback-ps1>Download PowerShell (.ps1) Fallback</button>'
+          : '';
       setNotice(
         'notice-box--error',
-        `<div>${escapeHtml(error.message)}</div><div class="notice-actions"><button type="button" class="btn btn-sm" data-retry-download>Retry Download</button></div>`
+        `<div>${escapeHtml(error.message)}</div><div class="notice-actions"><button type="button" class="btn btn-sm" data-retry-download>${retryLabel}</button>${fallbackBtn}</div>`
       );
       const retryBtn = noticeEl.querySelector('[data-retry-download]');
       if (retryBtn) {
-        retryBtn.addEventListener('click', triggerDownload);
+        retryBtn.addEventListener('click', () => triggerDownload(mode));
+      }
+      const fallbackPs1Btn = noticeEl.querySelector('[data-fallback-ps1]');
+      if (fallbackPs1Btn) {
+        fallbackPs1Btn.addEventListener('click', () => triggerDownload('ps1'));
       }
     } finally {
       isGenerating = false;
-      button.textContent = originalText;
-      button.disabled = getEligibleIds().length === 0;
+      button.textContent = originalExeText;
+      if (ps1Button) ps1Button.textContent = originalPs1Text;
+      syncDisabledState();
     }
   };
 
-  button.addEventListener('click', triggerDownload);
+  button.addEventListener('click', () => triggerDownload('exe'));
+  if (ps1Button) {
+    ps1Button.addEventListener('click', () => triggerDownload('ps1'));
+  }
 }
 
 function initMobileNavigation() {
@@ -226,6 +295,7 @@ async function initInstallerPage() {
   const countEl = document.querySelector('[data-installer-count]');
   const clearBtn = document.querySelector('[data-installer-clear]');
   const downloadBtn = document.querySelector('[data-download-installer]');
+  const downloadPs1Btn = document.querySelector('[data-download-ps1]');
   const noticeEl = document.querySelector('[data-phase3-notice]');
   const configNoticeEl = document.querySelector('[data-installer-config-warning]');
 
@@ -244,6 +314,7 @@ async function initInstallerPage() {
       if (countEl) countEl.textContent = String(eligibleApps.length);
       if (clearBtn) clearBtn.disabled = eligibleApps.length === 0;
       if (downloadBtn) downloadBtn.disabled = eligibleApps.length === 0;
+      if (downloadPs1Btn) downloadPs1Btn.disabled = eligibleApps.length === 0;
 
       if (noticeEl && eligibleApps.length === 0) {
         noticeEl.classList.add('is-hidden');
@@ -267,7 +338,7 @@ async function initInstallerPage() {
         queueContainer.innerHTML = `
           <div class="empty-box">
             <h3>No applications selected</h3>
-            <p class="text-sm">Select eligible Windows applications from the catalog or bundles to generate your installer script.</p>
+            <p class="text-sm">Select eligible Windows applications from the catalog or bundles to generate your installer.</p>
             <div class="controls-actions">
               <a class="btn btn-primary" href="index.html">Select Software</a>
               <a class="btn" href="bundles.html">Browse Bundles</a>
@@ -316,6 +387,7 @@ async function initInstallerPage() {
 
     bindInstallerDownloadButton({
       button: downloadBtn,
+      ps1Button: downloadPs1Btn,
       noticeEl,
       getEligibleIds: () => getEligibleApps().map((app) => app.id)
     });

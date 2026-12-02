@@ -1,9 +1,14 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Build & cache outputs
 dist/
 .vite/
+.exe-cache/
+desktop/LabInstall/bin/
+desktop/LabInstall/obj/
+desktop/LabInstall.Tests/bin/
+desktop/LabInstall.Tests/obj/
 
 # Logs
 *.log

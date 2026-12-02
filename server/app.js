@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import apiRouter from './routes/api.js';
+import apiRouter, { createApiRouter } from './routes/api.js';
 import { securityHeaders, blockPrivatePaths } from './middleware/security.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -18,7 +18,7 @@ const PUBLIC_HTML_PAGES = new Map([
   ['/about.html', 'about.html']
 ]);
 
-export function createApp() {
+export function createApp({ exeBuilder, exeRateLimiter } = {}) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -26,7 +26,12 @@ export function createApp() {
   app.use(express.json({ limit: '16kb' }));
   app.use(blockPrivatePaths);
 
-  app.use('/api', apiRouter);
+  app.use(
+    '/api',
+    exeBuilder || exeRateLimiter
+      ? createApiRouter({ exeBuilder, exeRateLimiter })
+      : apiRouter
+  );
 
   // Explicit allowlisted HTML entry points (prevents unrestricted root serving)
   for (const [routePath, fileName] of PUBLIC_HTML_PAGES.entries()) {

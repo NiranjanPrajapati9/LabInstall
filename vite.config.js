@@ -6,6 +6,15 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
+    watch: {
+      ignored: [
+        '**/desktop/**',
+        '**/.exe-cache/**',
+        '**/server/**',
+        '**/tests/**',
+        '**/installer/**'
+      ]
+    },
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:3000',

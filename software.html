@@ -109,6 +109,9 @@
             </div>
             <div class="installer-summary-actions">
               <a class="btn" href="installer.html">Prepare Details</a>
+              <button type="button" class="btn" data-summary-download-ps1 disabled>
+                Download PowerShell (.ps1)
+              </button>
               <button type="button" class="btn btn-primary" data-summary-download disabled>
                 Download Installer
               </button>
@@ -119,10 +122,10 @@
             <span class="text-sm text-muted">No eligible applications selected yet.</span>
           </div>
 
-          <div class="notice-box notice-box--warning is-hidden" data-summary-notice role="status"></div>
+          <div class="notice-box is-hidden" data-summary-notice role="status"></div>
 
           <div class="installer-instructions">
-            <strong>Instructions:</strong> Select eligible software above, click <em>Download Installer</em> to download <span class="code-inline">LabInstall.ps1</span> (a PowerShell script, not a compiled .exe), and run <span class="code-inline">.\LabInstall.ps1</span> in PowerShell on Windows 10 or Windows 11.
+            <strong>Instructions:</strong> Select eligible software above and click <em>Download Installer</em> to download <span class="code-inline">LabInstall.exe</span> (double-click on Windows 10/11 x64), or use <em>Download PowerShell (.ps1)</em> as a lightweight script fallback.
           </div>
         </section>
       </div>

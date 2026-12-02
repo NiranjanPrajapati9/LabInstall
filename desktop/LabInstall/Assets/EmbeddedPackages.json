@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "3.0",
+  "generatedAtUtc": "2026-12-03T00:00:00Z",
+  "isSignedBuild": false,
+  "packages": [
+    {
+      "Id": "7-zip",
+      "Name": "7-Zip",
+      "WinGetId": "7zip.7zip",
+      "Publisher": "Igor Pavlov",
+      "Silent": true,
+      "ConfigNote": ""
+    }
+  ]
+}

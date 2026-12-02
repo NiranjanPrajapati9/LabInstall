@@ -2,10 +2,12 @@ const BLOCKED_PREFIXES = [
   '/server',
   '/data',
   '/installer',
+  '/desktop',
   '/tests',
   '/node_modules',
   '/admin',
-  '/.git'
+  '/.git',
+  '/.exe-cache'
 ];
 
 const BLOCKED_EXACT_PATHS = new Set([
