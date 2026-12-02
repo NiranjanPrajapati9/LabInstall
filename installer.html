@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installer Preparation — LabInstall</title>
+  <meta name="description" content="Review selected Windows applications, system requirements, and installer preparation status in LabInstall." />
+  <link rel="icon" type="image/svg+xml" href="assets/icons/labinstall-logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/icons/labinstall-logo.svg" alt="LabInstall logo" width="26" height="26" />
+        <span>LabInstall</span>
+      </a>
+
+      <div class="nav-right">
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a class="nav-link" href="index.html">Home</a></li>
+            <li><a class="nav-link" href="software.html">Software</a></li>
+            <li><a class="nav-link" href="bundles.html">Bundles</a></li>
+            <li><a class="nav-link" href="about.html">About</a></li>
+          </ul>
+        </nav>
+
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span data-theme-label>Dark</span>
+        </button>
+
+        <button type="button" class="mobile-menu-btn" data-mobile-menu-toggle aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-nav" class="mobile-nav-drawer" data-mobile-nav-drawer aria-hidden="true">
+    <ul class="mobile-nav-list">
+      <li><a class="nav-link" href="index.html">Home</a></li>
+      <li><a class="nav-link" href="software.html">Software</a></li>
+      <li><a class="nav-link" href="bundles.html">Bundles</a></li>
+      <li><a class="nav-link" href="about.html">About</a></li>
+    </ul>
+  </div>
+
+  <main id="main-content">
+    <section class="page-intro">
+      <div class="container">
+        <h1 class="page-intro-title">Installer Preparation</h1>
+        <p class="page-intro-desc">Review your selected software queue and system requirements before installer generation.</p>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="container">
+        <div class="notice-box" role="status">
+          <strong>Windows PowerShell Script:</strong> LabInstall generates a transparent, human-readable PowerShell script (<span class="code-inline">LabInstall.ps1</span>) rather than a compiled <span class="code-inline">.exe</span> file. All installations run locally on your Windows computer via Microsoft WinGet (<span class="code-inline">winget</span>).
+        </div>
+
+        <div class="installer-grid">
+          <section class="panel-box" aria-labelledby="queue-heading">
+            <div class="installer-summary-header">
+              <div>
+                <h2 id="queue-heading">Selected Applications (<span data-installer-count>0</span>)</h2>
+                <p class="text-sm text-muted">Only verified WinGet applications from the server catalog are included.</p>
+              </div>
+              <div class="controls-actions">
+                <a class="btn btn-sm" href="software.html">Add More</a>
+                <button type="button" class="btn btn-sm" data-installer-clear disabled>Clear Selection</button>
+              </div>
+            </div>
+
+            <div class="notice-box notice-box--warning is-hidden" data-installer-config-warning></div>
+
+            <div data-installer-queue aria-live="polite">
+              <p class="text-sm text-muted">Loading selected applications...</p>
+            </div>
+          </section>
+
+          <aside class="panel-box" aria-labelledby="req-heading">
+            <h2 id="req-heading">Requirements &amp; Execution Guide</h2>
+            <ul class="text-sm mb-2">
+              <li><strong>Operating System:</strong> Windows 10 or Windows 11 with Microsoft App Installer (WinGet).</li>
+              <li><strong>Installation Mode:</strong> Online only (internet connection required during execution).</li>
+              <li><strong>Privileges:</strong> Windows UAC may prompt normally for per-machine installers.</li>
+            </ul>
+
+            <h3 class="mt-2">How to Review &amp; Run LabInstall.ps1</h3>
+            <ol class="text-sm mb-2">
+              <li>Click <strong>Download Installer</strong> to save <span class="code-inline">LabInstall.ps1</span>.</li>
+              <li>Open <span class="code-inline">LabInstall.ps1</span> in Notepad or a code editor to inspect the included WinGet package IDs.</li>
+              <li>Open <strong>Windows PowerShell</strong> in your Downloads folder and run: <span class="code-inline">.\LabInstall.ps1</span></li>
+              <li>Review the package list and type <span class="code-inline">Y</span> when prompted to accept applicable software licenses and start installation.</li>
+            </ol>
+
+            <p class="text-sm text-muted">
+              <strong>If script execution is blocked:</strong> Windows or organizational policy may restrict unsigned scripts. Check your policy with <span class="code-inline">Get-ExecutionPolicy -List</span>. On personal devices, you may configure <span class="code-inline">Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</span> if permitted, or contact your system administrator on managed PCs. To preview without installing, run <span class="code-inline">.\LabInstall.ps1 -DryRun</span>.
+            </p>
+
+            <button type="button" class="btn btn-primary" data-download-installer disabled>
+              Download Installer
+            </button>
+
+            <div class="notice-box is-hidden mt-2" data-phase3-notice role="status"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Designed &amp; Developed by Team LabInstall</p>
+      <p>&copy; <span data-current-year></span> LabInstall. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

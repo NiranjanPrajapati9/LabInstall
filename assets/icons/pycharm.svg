@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <rect width="48" height="48" rx="12" fill="#ECFDF5"/>
+  <rect x="11" y="11" width="26" height="26" rx="5" fill="#0F172A"/>
+  <rect x="11" y="11" width="26" height="4" rx="2" fill="#22C55E"/>
+  <text x="15.5" y="26" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">PC</text>
+  <path d="M16 31H26" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,64 @@
+/* ==========================================================================
+   LabInstall — Responsive Breakpoints
+   Desktop (4/3 cols), Tablet (2 cols), Mobile (1 col)
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .catalog-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .catalog-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .installer-grid,
+  .bundles-grid,
+  .about-grid,
+  .tech-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .container {
+    padding-inline: 14px;
+  }
+
+  .catalog-columns,
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .controls-actions {
+    width: 100%;
+  }
+
+  .installer-summary-header,
+  .bundle-footer,
+  .queue-row,
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

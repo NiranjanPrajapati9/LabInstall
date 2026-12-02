@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "bundles": [
+    {
+      "id": "cse-essentials",
+      "name": "CSE Essentials",
+      "subtitle": "Core Developer Starter Setup",
+      "description": "Foundational languages, code editor, version control, browser, and archive utility for everyday software development.",
+      "targetAudience": "Developers & General Programming Setups",
+      "softwareIds": [
+        "python",
+        "java-openjdk",
+        "vscode",
+        "git",
+        "google-chrome",
+        "7-zip"
+      ]
+    },
+    {
+      "id": "web-development",
+      "name": "Web Development",
+      "subtitle": "Frontend, Backend & API Testing",
+      "description": "Complete toolkit for HTML, CSS, JavaScript, Node.js, PHP/Apache stacks, API debugging, and file deployment.",
+      "targetAudience": "Web Developers & Full-Stack Teams",
+      "softwareIds": [
+        "nodejs-lts",
+        "vscode",
+        "xampp",
+        "apache-server",
+        "postman",
+        "filezilla",
+        "git",
+        "google-chrome"
+      ]
+    },
+    {
+      "id": "database-lab",
+      "name": "Database Lab",
+      "subtitle": "DBMS Servers & Visual Clients",
+      "description": "Relational database engines and visual schema/query workbenches for SQL administration and data engineering.",
+      "targetAudience": "Database Administrators & Data Engineers",
+      "softwareIds": [
+        "mysql",
+        "mysql-workbench",
+        "postgresql",
+        "db-browser-sqlite",
+        "dbeaver"
+      ]
+    },
+    {
+      "id": "software-engineering",
+      "name": "Software Engineering",
+      "subtitle": "IDEs, Collaboration & Containers",
+      "description": "Professional IDEs, desktop Git workflows, API inspection, and containerization tools for modern software engineering.",
+      "targetAudience": "Software Engineers & DevOps Teams",
+      "softwareIds": [
+        "java-openjdk",
+        "python",
+        "eclipse",
+        "intellij-idea",
+        "pycharm",
+        "git",
+        "github-desktop",
+        "docker-desktop",
+        "postman"
+      ]
+    },
+    {
+      "id": "engineering-and-cad",
+      "name": "Engineering and CAD",
+      "subtitle": "2D Drafting & 3D Modeling",
+      "description": "Open-source CAD applications and office documentation tools for technical drawing and mechanical design. Note: AutoCAD requires separate commercial or organizational licensing.",
+      "targetAudience": "Engineers & CAD Designers",
+      "softwareIds": [
+        "freecad",
+        "librecad",
+        "autocad",
+        "libreoffice"
+      ]
+    },
+    {
+      "id": "general-utilities",
+      "name": "General Utilities",
+      "subtitle": "Workstation Baseline Suite",
+      "description": "Everyday browsers, text editing, media playback, archive extraction, and office productivity software for any Windows PC.",
+      "targetAudience": "Individuals, Teams & IT Workstations",
+      "softwareIds": [
+        "google-chrome",
+        "mozilla-firefox",
+        "notepad-plus-plus",
+        "vlc-media-player",
+        "7-zip",
+        "libreoffice"
+      ]
+    }
+  ]
+}
