@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # LabInstall — Everything You Need. One Installer.
 
 LabInstall is a Windows software installation platform that lets users select multiple applications or predefined bundles and download a single customized graphical installer (`LabInstall.exe`) or an optional PowerShell fallback script (`LabInstall.ps1`), powered by Microsoft WinGet.
@@ -133,3 +134,7 @@ npm test         # Run Node.js API/EXE/LAN tests + C# mock installation tests
   - Live browser download and installation from a separate physical LAN computer has not been executed automatically during development and should be verified manually on your local Wi-Fi/LAN test machines.
   - Plain HTTP LAN delivery and unsigned test executables are intended for controlled local testing only; production deployments require HTTPS and trusted code signing.
   - `Apache Server`, `FileZilla`, and `AutoCAD` remain disabled from automated selection due to missing WinGet manifests or commercial licensing requirements.
+=======
+# Project_repo
+this is my project related repo
+>>>>>>> 30fa854047d36f1e50daec6e0979ad9775d43e92
