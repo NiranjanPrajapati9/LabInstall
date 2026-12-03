@@ -46,7 +46,7 @@ describe('LabInstall Full-Stack REST API, PowerShell & EXE Builder Tests', () =>
 
     const body = await res.json();
     assert.equal(body.status, 'ok');
-    assert.equal(body.phase, 4);
+    assert.equal(body.phase, 5);
   });
 
   it('GET /api/categories and /api/software return verified WinGet metadata', async () => {

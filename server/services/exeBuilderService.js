@@ -215,26 +215,77 @@ export function createExeBuilderService({
   cacheDir = DEFAULT_CACHE_DIR,
   maxConcurrentBuilds = 2,
   buildTimeoutMs = 120_000,
+  maxCachedEntries = 10,
+  maxCacheBytes = 600 * 1024 * 1024,
   compileExe = defaultCompileExe
 } = {}) {
   let activeBuilds = 0;
   const inFlightBuilds = new Map();
+
+  async function pruneCacheIfNeeded(protectedPath) {
+    try {
+      if (!fs.existsSync(cacheDir)) return;
+      const entries = await fs.promises.readdir(cacheDir, { withFileTypes: true });
+      const files = [];
+
+      for (const entry of entries) {
+        if (!entry.isFile() || !entry.name.endsWith('.exe')) continue;
+        const fullPath = path.join(cacheDir, entry.name);
+        try {
+          const stat = await fs.promises.stat(fullPath);
+          files.push({
+            fullPath,
+            size: stat.size,
+            mtimeMs: stat.mtimeMs
+          });
+        } catch {
+          // Ignore file race
+        }
+      }
+
+      files.sort((a, b) => a.mtimeMs - b.mtimeMs);
+
+      let totalSize = files.reduce((sum, f) => sum + f.size, 0);
+      let remainingCount = files.length;
+
+      for (const file of files) {
+        const overCount = remainingCount > maxCachedEntries;
+        const overSize = totalSize > maxCacheBytes;
+        if (!overCount && !overSize) break;
+        if (protectedPath && path.resolve(file.fullPath) === path.resolve(protectedPath)) continue;
+
+        try {
+          await fs.promises.unlink(file.fullPath);
+          totalSize -= file.size;
+          remainingCount -= 1;
+        } catch {
+          // Ignore unlink race
+        }
+      }
+    } catch {
+      // Cache pruning errors must never break valid downloads
+    }
+  }
 
   function computeCacheKey(packages) {
     const meta = getCatalogMeta();
     const isSignedBuild = Boolean(
       process.env.LABINSTALL_SIGN_PFX && fs.existsSync(process.env.LABINSTALL_SIGN_PFX)
     );
+    const canonicalPackages = packages
+      .map((p) => ({
+        id: p.Id,
+        winGetId: p.WinGetId,
+        silent: p.Silent
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id));
+
     const keyPayload = JSON.stringify({
       appVersion: APP_VERSION,
       templateFingerprint: TEMPLATE_FINGERPRINT,
       catalogSchemaVersion: meta.schemaVersion,
       isSignedBuild,
-      packages: packages.map((p) => ({
-        id: p.Id,
-        winGetId: p.WinGetId,
-        silent: p.Silent
-      }))
+      packages: canonicalPackages
     });
     return crypto.createHash('sha256').update(keyPayload).digest('hex');
   }
@@ -249,6 +300,8 @@ export function createExeBuilderService({
     const cachedExePath = path.join(cacheDir, `${cacheKey}.exe`);
 
     if (fs.existsSync(cachedExePath)) {
+      const now = new Date();
+      fs.promises.utimes(cachedExePath, now, now).catch(() => {});
       return {
         filename: 'LabInstall.exe',
         exePath: cachedExePath,
@@ -296,6 +349,7 @@ export function createExeBuilderService({
           timeoutMs: buildTimeoutMs,
           packages
         });
+        await pruneCacheIfNeeded(cachedExePath);
         return cachedExePath;
       } finally {
         activeBuilds--;

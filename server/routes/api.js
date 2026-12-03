@@ -31,7 +31,7 @@ export function createApiRouter({
     res.json({
       status: 'ok',
       service: 'LabInstall API',
-      phase: 4,
+      phase: 5,
       timestamp: new Date().toISOString()
     });
   });
@@ -154,6 +154,9 @@ export function createApiRouter({
         }
       });
     } catch (error) {
+      if (error?.statusCode === 503) {
+        res.setHeader('Retry-After', '5');
+      }
       next(error);
     }
   });

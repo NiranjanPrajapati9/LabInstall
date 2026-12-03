@@ -1,12 +1,13 @@
 {
   "name": "labinstall",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "LabInstall — Smart Windows software installation platform (Phase 4 Graphical EXE Installer & Website Integration)",
+  "description": "LabInstall — Smart Windows software installation platform (Phase 5 Local Area Network Deployment)",
   "type": "module",
   "scripts": {
     "dev": "node server/dev.js",
     "start": "node server/server.js",
+    "lan": "node server/server.js --lan",
     "build": "vite build",
     "test": "node --test tests/*.test.js && dotnet run --project desktop/LabInstall.Tests/LabInstall.Tests.csproj"
   },
