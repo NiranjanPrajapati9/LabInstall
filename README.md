@@ -1,3 +1,6 @@
+## Download LabInstall
+
+[![Download LabInstall](https://img.shields.io/badge/Download-LabInstall_v1.0.0-blue?style=for-the-badge&logo=windows)](https://github.com/NiranjanPrajapati9/LabInstall/releases/latest)
 # LabInstall — Everything You Need. One Installer.
 
 LabInstall is a Windows software installation platform that lets users select multiple applications or predefined bundles and download a single customized graphical installer (`LabInstall.exe`) or an optional PowerShell fallback script (`LabInstall.ps1`), powered by Microsoft WinGet.
